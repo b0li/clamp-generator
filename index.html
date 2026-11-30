@@ -4,6 +4,7 @@
 
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="robots" content="noindex, nofollow">
 	<title>Clamp Generator</title>
 
 	<style>
@@ -33,7 +34,43 @@
 			color: var( --text );
 			font-family: 'DM Sans', system-ui, sans-serif;
 			min-height: 100vh;
+			line-height: 1.5;
 			padding: 32px 16px 64px;
+			position: relative; /* required for the ::before layer */
+		}
+
+		/* Background grid pattern */
+
+		body::before {
+			content: '';
+			position: fixed;
+			inset: 0;
+			z-index: -1;
+			background-image:
+				linear-gradient( to right, rgba( 255, 255, 255, 0.04 ) 1px, transparent 1px ),
+				linear-gradient( to bottom, rgba( 255, 255, 255, 0.04 ) 1px, transparent 1px );
+			background-size: 24px 24px;
+			mask-image: radial-gradient( ellipse at center, transparent, var( --bg ) );
+			-webkit-mask-image: radial-gradient( ellipse at center, transparent, var( --bg ) );
+		}
+
+		/* Skip link */
+
+		.skip-link {
+			position: absolute;
+			left: -9999px;
+			top: 8px;
+			background: var( --accent );
+			color: #1a1d23;
+			padding: 8px 14px;
+			border-radius: 6px;
+			font-size: 0.85rem;
+			font-weight: 600;
+			z-index: 10;
+		}
+
+		.skip-link:focus {
+			left: 16px;
 		}
 
 		.wrap {
@@ -145,6 +182,18 @@
 
 		select:focus {
 			border-color: var( --accent );
+		}
+
+		/* Visible focus for keyboard users */
+
+		input:focus-visible,
+		select:focus-visible,
+		.tab:focus-visible,
+		.toggle button:focus-visible,
+		.copy:focus-visible,
+		summary:focus-visible {
+			outline: 2px solid var( --accent );
+			outline-offset: 2px;
 		}
 
 		/* Segmented toggle */
@@ -282,7 +331,7 @@
 		.output-row textarea {
 			flex: 1;
 			width: auto;
-			font-family: 'SF Mono', Menlo, Consolas, monospace;
+			font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 			font-size: 0.85rem;
 			color: var( --text );
 			background: var( --surface );
@@ -424,49 +473,120 @@
 			overflow: hidden;
 		}
 
-		/* Use-case hints */
+		/* Intro heading above stacked accordions */
 
-		.usecases {
-			margin-top: 32px;
+		.legend-head {
+			margin-top: 28px;
+			margin-bottom: 6px;
+			font-size: 0.72rem;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			color: var( --text-dim );
+			font-weight: 700;
+		}
+
+		.legend-head + .faq { margin-top: 0; }
+		.faq + .faq { margin-top: 8px; }
+
+		/* Accordion */
+
+		.faq {
 			background: var( --surface );
 			border: 1px solid var( --border );
 			border-radius: var( --radius );
-			padding: 18px 22px;
+			padding: 0 20px;
+			margin-top: 24px;
 		}
 
-		.usecases h2 {
-			font-family: 'DM Serif Display', Georgia, serif;
-			font-size: 1.2rem;
-			font-weight: 400;
+		.faq > summary {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding: 16px 0;
+			font-size: 0.9rem;
+			font-weight: 700;
+			color: var( --text );
+			cursor: pointer;
+			list-style: none;
+		}
+
+		.faq > summary::-webkit-details-marker { display: none; }
+
+		.faq > summary::before {
+			content: "";
+			width: 7px;
+			height: 7px;
+			border-right: 2px solid var( --accent );
+			border-bottom: 2px solid var( --accent );
+			transform: rotate( -45deg );
+			transition: transform 0.2s;
+			flex-shrink: 0;
+		}
+
+		.faq[open] > summary::before { transform: rotate( 45deg ); }
+
+		.faq__body {
+			padding-bottom: 20px;
+			font-size: 0.85rem;
+			color: var( --text-dim );
+		}
+
+		.faq__body p { margin-bottom: 10px; }
+		.faq__body p:last-child { margin-bottom: 0; }
+		.faq__body strong { color: var( --text ); }
+		.faq__body code {
+			font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+			font-size: 0.82em;
 			color: var( --accent );
-			margin-bottom: 10px;
 		}
 
-		.usecases ul {
+		.faq__body ul {
 			list-style: none;
 			display: grid;
 			grid-template-columns: repeat( auto-fit, minmax( 220px, 1fr ) );
 			gap: 8px 20px;
 		}
 
-		.usecases li {
-			font-size: 0.85rem;
-			color: var( --text-dim );
+		.faq__body li {
 			padding-left: 16px;
 			position: relative;
 		}
 
-		.usecases li::before {
+		.faq__body li::before {
 			content: '→';
 			position: absolute;
 			left: 0;
 			color: var( --accent );
 		}
 
-		.usecases code {
-			font-family: 'SF Mono', Menlo, Consolas, monospace;
-			color: var( --text );
-			font-size: 0.8rem;
+		/* Definition list inside an accordion (field reference) */
+
+		.faq dl {
+			display: grid;
+			grid-template-columns: 160px 1fr;
+			gap: 12px 16px;
+			margin: 0;
+		}
+
+		.faq dt {
+			font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+			font-size: 0.82rem;
+			font-weight: 600;
+			color: var( --accent );
+			word-break: break-word;
+		}
+
+		.faq dd { margin: 0; font-size: 0.85rem; color: var( --text-dim ); }
+		.faq dd strong { color: var( --text ); font-weight: 600; }
+
+		/* Recommended-value highlight */
+
+		.rec { color: var( --green ); font-weight: 600; white-space: nowrap; }
+
+		@media ( max-width: 520px ) {
+			.faq dl { grid-template-columns: 1fr; gap: 3px 0; }
+			.faq dd { margin-bottom: 10px; }
+			.faq dd:last-child { margin-bottom: 0; }
 		}
 
 		/* Google Fonts */
@@ -478,10 +598,14 @@
 </head>
 <body>
 
+	<a href="#main-content" class="skip-link" aria-label="Zum Hauptinhalt springen">Zum Hauptinhalt springen</a>
+
 	<div class="wrap">
 
 		<h1>Clamp Generator</h1>
 		<p class="subtitle">Responsive CSS-Werte mit <code>clamp()</code> – Schriftgröße, Padding/Margin, Gap, Breite &amp; mehr</p>
+
+		<main id="main-content">
 
 		<!-- Shared viewport range -->
 
@@ -962,21 +1086,83 @@
 
 		</div><!-- end /.panel lineHeight -->
 
-		<!-- Use cases -->
+		</main><!-- end /#main-content -->
 
-		<div class="usecases">
-			<h2>Wofür sich clamp() noch lohnt</h2>
-			<ul>
-				<li>Fluide <code>padding</code>/<code>margin</code> für Section-Abstände</li>
-				<li><code>gap</code> in Grid/Flex-Layouts</li>
-				<li>Container-<code>width</code>/<code>max-width</code> ohne Media-Queries</li>
-				<li><code>min-height</code> für Hero-Sections</li>
-				<li><code>border-radius</code>, der mitskaliert</li>
-				<li><code>line-height</code> &amp; <code>letter-spacing</code></li>
-				<li><code>gap</code> via <code>minmax()</code> in <code>grid-template-columns</code></li>
-				<li>Sticky-Offsets (<code>top</code>/<code>left</code>)</li>
-			</ul>
-		</div><!-- end /.usecases -->
+		<!-- Descriptions -->
+
+		<p class="legend-head">Erklärungen</p>
+
+		<details class="faq">
+
+			<summary>Was macht das Tool?</summary>
+
+			<div class="faq__body">
+
+				<p>Erzeugt responsive CSS-Werte mit <code>clamp()</code> – also Werte, die zwischen einem Min- und Max-Wert linear mit der Viewport-Breite mitwachsen, ganz ohne Media-Queries. Eingabe: Min/Max-Wert plus der Viewport-Bereich, in dem interpoliert wird. Ausgabe: fertige <code>clamp()</code>-Deklaration zum Kopieren, wahlweise als CSS oder SCSS.</p>
+
+				<p>Jeder Tab deckt einen Anwendungsfall ab (Schriftgröße, Spacing, Gap, Breite, Höhe, Radius, Zeilenhöhe). Die Berechnung läuft in <code>rem</code>, damit der Wert Browser-Zoom und Nutzer-Font-Size respektiert – nur bei Zeilenhöhe bleiben <code>px</code>/<code>%</code> erhalten, weil dort einheitenlose Werte üblich sind.</p>
+
+			</div>
+
+		</details>
+
+		<details class="faq">
+
+			<summary>Felder &amp; Optionen</summary>
+
+			<div class="faq__body">
+
+				<dl>
+
+					<dt>Viewport-Einheit</dt>
+					<dd>Einheit, in der Min/Max-Viewport eingegeben werden. <span class="rec">PX</span> für den Alltag, REM falls das Projekt konsequent in rem rechnet.</dd>
+
+					<dt>Output</dt>
+					<dd>Format der Ausgabe. <span class="rec">CSS</span> liefert reines <code>clamp()</code>; SCSS packt die vw-Berechnung in <code>calc()</code>, damit der Sass-Compiler bei gemischten Einheiten (vw &amp; rem) nicht abbricht.</dd>
+
+					<dt>Min. / Max. Viewport</dt>
+					<dd>Bereich, in dem interpoliert wird. Unterhalb des Min-Viewports greift der Min-Wert, oberhalb des Max-Viewports der Max-Wert. <span class="rec">576 / 1400</span> als Startpunkt.</dd>
+
+					<dt>Base (px)</dt>
+					<dd>Referenz für die rem-Umrechnung. <span class="rec">16</span>, solange kein abweichender Root-Font-Size gesetzt ist.</dd>
+
+					<dt>Min / Max (Wert)</dt>
+					<dd>Kleinster und größter Zielwert der Eigenschaft – z.&nbsp;B. Schriftgröße 16 → 32.</dd>
+
+					<dt>Spacing-Modus</dt>
+					<dd><code>Alle gleich</code> erzeugt einen Wert für alle vier Seiten, <code>Einzeln</code> getrennte Werte pro Seite. Wählbar sind physische Seiten (<code>padding</code>/<code>margin</code> top/right/bottom/left) und logische Achsen (<code>padding-block</code>/<code>-inline</code>).</dd>
+
+					<dt>Zeilenhöhe-Einheit</dt>
+					<dd><span class="rec">einheitenlos</span> (empfohlen, skaliert mit der Schriftgröße), <code>px</code> oder <code>%</code>. Jede Einheit hält ihre eigenen Min/Max-Werte – ein Wechsel überschreibt nichts.</dd>
+
+				</dl>
+
+			</div>
+
+		</details>
+
+		<p class="legend-head">Mehr zu clamp()</p>
+
+		<details class="faq">
+
+			<summary>Wofür sich clamp() noch lohnt</summary>
+
+			<div class="faq__body">
+
+				<ul>
+					<li>Fluide <code>padding</code>/<code>margin</code> für Section-Abstände</li>
+					<li><code>gap</code> in Grid/Flex-Layouts</li>
+					<li>Container-<code>width</code>/<code>max-width</code> ohne Media-Queries</li>
+					<li><code>min-height</code> für Hero-Sections</li>
+					<li><code>border-radius</code>, der mitskaliert</li>
+					<li><code>line-height</code> &amp; <code>letter-spacing</code></li>
+					<li><code>gap</code> via <code>minmax()</code> in <code>grid-template-columns</code></li>
+					<li>Sticky-Offsets (<code>top</code>/<code>left</code>)</li>
+				</ul>
+
+			</div>
+
+		</details>
 
 	</div><!-- end /.wrap -->
 
