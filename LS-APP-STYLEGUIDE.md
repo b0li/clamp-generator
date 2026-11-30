@@ -461,7 +461,7 @@ Was pro App noch offen ist (`✓` = vorhanden, `–` = fehlt / nachrüsten):
 | color-tools | ✓ | ✓ | – |
 | text-tools | ✓ | ✓ | – |
 | bikepacking-checklist | ✓ | – | – |
-| clamp-generator | ✓ | – | – |
+| clamp-generator | ✓ | ✓ | ✓ |
 | clean-filenames | ✓ | – | – |
 | device-lab | ✓ | – | – |
 | favicon-generator | ✓ | – | – |
